@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:cache="http://www.springframework.org/schema/cache" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context" xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xmlns:jee="http://www.springframework.org/schema/jee" xmlns:task="http://www.springframework.org/schema/task"
+	xmlns:tx="http://www.springframework.org/schema/tx" xmlns:jpa="http://www.springframework.org/schema/data/jpa"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:repository="http://www.springframework.org/schema/data/repository"
+	xmlns:mongo="http://www.springframework.org/schema/data/mongo"
+	xsi:schemaLocation="
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd
+		http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd
+		http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd
+		http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+		http://www.springframework.org/schema/data/jpa http://www.springframework.org/schema/data/jpa/spring-jpa.xsd
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache.xsd
+		http://www.springframework.org/schema/data/mongo http://www.springframework.org/schema/data/mongo/spring-mongo.xsd
+		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+	<bean id="mongodbDao" class="lab.s2jh.core.dao.mongo.MongoGenerialDaoImpl" init-method="init"
+		destroy-method="destroy">
+		<property name="mongoHost" value="${mongo_host}" />
+		<property name="mongoPort" value="${mongo_port}" />
+		<property name="mongoDB" value="${mongo_dbname}" />
+	</bean>
+
+	<mongo:mongo-client id="mongo" host="${mongo_host}" port="${mongo_port}"
+		credentials="${mongo_username}:${mongo_password}@${mongo_dbname}"> <!-- credentials="${mongo_username}:${mongo_password}@${mongo_db}" -->
+		<mongo:client-options write-concern="NORMAL" connections-per-host="100"
+			threads-allowed-to-block-for-connection-multiplier="5" max-wait-time="120000" connect-timeout="50000"
+			socket-keep-alive="false" />
+	</mongo:mongo-client>
+	<mongo:db-factory id="mongoDbFactory" dbname="${mongo_dbname}" mongo-ref="mongo" />
+	<bean id="mongoTemplate" class="org.springframework.data.mongodb.core.MongoTemplate">
+		<constructor-arg name="mongoDbFactory" ref="mongoDbFactory" />
+		<constructor-arg name="mongoConverter" ref="mongoConverter" />
+
+	</bean>
+	<mongo:repositories base-package="lab.s2jh.orbita.**.dao" mongo-template-ref="mongoTemplate"></mongo:repositories>
+
+	<!-- SpringData类型转换器 -->
+	<mongo:mapping-converter id="mongoConverter">
+		<mongo:custom-converters>
+			<mongo:converter>
+				<bean class="lab.s2jh.core.util.TimestampConverter" />
+			</mongo:converter>
+		</mongo:custom-converters>
+	</mongo:mapping-converter>
+</beans>
